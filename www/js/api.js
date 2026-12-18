@@ -70,7 +70,8 @@ async function aiChat(cfg, system, history, maxTokens = 1024) {
   if (!key) throw new Error('Falta la API key. Ponla en Ajustes ⚙️.');
   const model = (cfg.model || prov.model || '').trim();
   if (!model) throw new Error('Falta el nombre del modelo en Ajustes.');
-  const base = ((cfg.baseUrl || '').trim() || prov.base).replace(/\/+$/, '');
+  // La URL base personalizada solo se usa con "Otro"; los demás proveedores usan su dirección oficial
+  const base = ((cfg.provider === 'custom' ? (cfg.baseUrl || '').trim() : '') || prov.base).replace(/\/+$/, '');
   if (!base) throw new Error('Falta la URL base en Ajustes.');
   const temperature = Number(cfg.temperature ?? 0.9);
   const msgs = normalize(history);

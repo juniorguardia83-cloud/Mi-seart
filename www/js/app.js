@@ -177,6 +177,7 @@ function provHints() {
   const p = PROVIDERS[$('#st-provider').value];
   $('#st-model').placeholder = p.model ? `Por defecto: ${p.model}` : 'Nombre del modelo';
   $('#st-base').placeholder = p.base || 'https://tu-servidor/v1';
+  $('#st-base-wrap').classList.toggle('hidden', $('#st-provider').value !== 'custom');
 }
 function openSettings() {
   const s = state.settings;
