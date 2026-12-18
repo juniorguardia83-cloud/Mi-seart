@@ -1,0 +1,64 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Crear proyecto Android
+        run: npx cap add android
+
+      - name: Poner el icono de la app
+        run: |
+          cp -r android-res/mipmap-* android/app/src/main/res/
+          cp android-res/values/ic_launcher_background.xml android/app/src/main/res/values/
+          rm -f android/app/src/main/res/drawable*/ic_launcher_foreground.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/*.xml.bak
+
+      - name: Sincronizar web con Android
+        run: npx cap sync android
+
+      - name: Usar la misma firma siempre (así las actualizaciones conservan tus datos)
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Preparar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk MiSeart.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiSeart-apk
+          path: MiSeart.apk
+
+      - name: Publicar en Releases (descarga directa del APK)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Mi Seart build ${{ github.run_number }}
+          files: MiSeart.apk

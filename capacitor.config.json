@@ -1,0 +1,9 @@
+{
+  "appId": "com.miseart.chat",
+  "appName": "Mi Seart",
+  "webDir": "www",
+  "backgroundColor": "#0d0a1c",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

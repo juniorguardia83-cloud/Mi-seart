@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0a1c">
+<title>Mi Seart</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- INICIO: lista de personajes -->
+  <section id="home" class="screen active">
+    <header class="top">
+      <h1>Mi Seart</h1>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="btn-settings" aria-label="Ajustes">⚙️</button>
+    </header>
+    <div id="key-warning" class="banner hidden">🔑 Pon tu API key en Ajustes para poder chatear.</div>
+    <div id="grid" class="grid"></div>
+    <button class="fab" id="btn-new" aria-label="Nuevo personaje">＋</button>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat" class="screen">
+    <div id="chat-bg" class="chat-bg"></div>
+    <header class="top glass">
+      <button class="icon-btn" id="btn-back" aria-label="Volver">←</button>
+      <div id="chat-avatar" class="avatar sm"></div>
+      <div class="title-box">
+        <div id="chat-name" class="name"></div>
+        <div id="chat-tag" class="tag"></div>
+      </div>
+      <button class="icon-btn" id="btn-menu" aria-label="Menú">⋮</button>
+    </header>
+    <div id="msgs" class="msgs"></div>
+    <form id="composer" class="composer glass">
+      <textarea id="input" rows="1" placeholder="Escribe un mensaje…" enterkeyhint="send"></textarea>
+      <button type="submit" id="btn-send" class="send" aria-label="Enviar">➤</button>
+    </form>
+  </section>
+
+</div>
+
+<!-- Menú del chat -->
+<div id="menu" class="sheet hidden">
+  <div class="sheet-box">
+    <button data-act="edit">✏️ Editar personaje</button>
+    <button data-act="memory">🧠 Memoria del personaje</button>
+    <button data-act="regen">🔄 Repetir última respuesta</button>
+    <button data-act="clear" class="danger">🗑️ Borrar conversación</button>
+    <button data-act="close" class="muted">Cerrar</button>
+  </div>
+</div>
+
+<!-- Editor de personaje -->
+<div id="editor" class="modal hidden">
+  <div class="modal-box">
+    <h2 id="editor-title">Nuevo personaje</h2>
+    <div class="photo-row">
+      <div id="ed-photo" class="avatar lg"></div>
+      <div class="photo-btns">
+        <label class="btn">📷 Elegir foto<input type="file" id="ed-file" accept="image/*" hidden></label>
+        <button type="button" class="btn ghost" id="ed-nophoto">Quitar foto</button>
+      </div>
+    </div>
+    <label>Nombre<input id="ed-name" maxlength="40" placeholder="Ej: Luna"></label>
+    <label>Frase corta<input id="ed-tag" maxlength="60" placeholder="Ej: Tu amiga curiosa"></label>
+    <label>Personalidad y descripción<textarea id="ed-desc" rows="5" placeholder="Cómo es, cómo habla, qué le gusta…"></textarea></label>
+    <label>Escenario (opcional)<textarea id="ed-scn" rows="2" placeholder="Dónde están, qué situación…"></textarea></label>
+    <label>Primer mensaje<textarea id="ed-greet" rows="3" placeholder="*Te saluda con una sonrisa* ¡Hola!"></textarea></label>
+    <div class="row">
+      <button type="button" class="btn danger hidden" id="ed-del">Eliminar</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn ghost" id="ed-cancel">Cancelar</button>
+      <button type="button" class="btn primary" id="ed-save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Memoria -->
+<div id="memory" class="modal hidden">
+  <div class="modal-box">
+    <h2>🧠 Memoria</h2>
+    <p class="hint">Lo que el personaje recuerda de ti a largo plazo. Se actualiza solo mientras chatean y puedes editarlo.</p>
+    <textarea id="mem-text" rows="9" placeholder="Aún no recuerda nada…"></textarea>
+    <div class="row">
+      <button type="button" class="btn ghost" id="mem-cancel">Cerrar</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn primary" id="mem-save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ajustes -->
+<div id="settings" class="modal hidden">
+  <div class="modal-box">
+    <h2>⚙️ Ajustes</h2>
+    <label>Proveedor de IA<select id="st-provider"></select></label>
+    <label>API key
+      <div class="row">
+        <input id="st-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega tu API key">
+        <button type="button" class="btn ghost" id="st-eye">👁</button>
+      </div>
+    </label>
+    <p id="st-detect" class="hint hidden"></p>
+    <label>Modelo<input id="st-model" autocapitalize="off" spellcheck="false" placeholder="Nombre del modelo"></label>
+    <label id="st-base-wrap">URL base (opcional)<input id="st-base" autocapitalize="off" spellcheck="false" placeholder="https://…/v1"></label>
+    <label><span>Creatividad: <b id="st-temp-val">0.9</b></span><input id="st-temp" type="range" min="0" max="1.5" step="0.1"></label>
+    <label>Tu nombre<input id="st-user" maxlength="30" placeholder="Cómo quieres que te llamen"></label>
+    <label class="check"><input type="checkbox" id="st-automem"> Memoria automática de largo plazo</label>
+    <div class="row wrap">
+      <button type="button" class="btn ghost" id="st-test">Probar conexión</button>
+      <button type="button" class="btn ghost" id="st-export">Exportar respaldo</button>
+      <label class="btn ghost">Importar<input type="file" id="st-import" accept="application/json,.json" hidden></label>
+    </div>
+    <p class="hint">Tu API key y tus chats se guardan solo en este teléfono. Nunca se envían a otro sitio que no sea el proveedor que elijas.</p>
+    <div class="row">
+      <div class="spacer"></div>
+      <button type="button" class="btn ghost" id="st-cancel">Cancelar</button>
+      <button type="button" class="btn primary" id="st-save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/db.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
