@@ -19,8 +19,9 @@ function detectProvider(key) {
   if (key.startsWith('sk-or-')) return 'openrouter';
   if (key.startsWith('gsk_')) return 'groq';
   if (key.startsWith('xai-')) return 'xai';
-  if (key.startsWith('sk-')) return 'openai';
-  return null;
+  if (/^sk-[a-f0-9]{32}$/i.test(key)) return 'deepseek';
+  if (key.startsWith('sk-proj-') || key.startsWith('sk-svcacct-') || key.startsWith('sk-admin-')) return 'openai';
+  return null; // "sk-..." genérico es ambiguo (OpenAI, DeepSeek, otros): no se adivina
 }
 
 // Deja los mensajes alternados user/assistant empezando por user (lo exigen Claude y Gemini)
@@ -37,18 +38,27 @@ function normalize(messages) {
 }
 
 async function httpJson(url, headers, body) {
-  let res;
+  const allHeaders = { 'Content-Type': 'application/json', ...headers };
+  const native = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.CapacitorHttp;
+  let status, data;
   try {
-    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    if (native) {
+      const r = await native.request({ url, method: 'POST', headers: allHeaders, data: body, responseType: 'json', connectTimeout: 30000, readTimeout: 120000 });
+      status = r.status; data = r.data;
+      if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) {} }
+    } else {
+      const res = await fetch(url, { method: 'POST', headers: allHeaders, body: JSON.stringify(body) });
+      status = res.status;
+      try { data = await res.json(); } catch (e) {}
+    }
   } catch (e) {
-    throw new Error('No se pudo conectar. Revisa tu internet y la URL. (' + (e.message || e) + ')');
+    throw new Error('No se pudo conectar a ' + url + '. Revisa tu internet y la URL. (' + (e.message || e) + ')');
   }
-  let data = null;
-  try { data = await res.json(); } catch (e) {}
-  if (!res.ok) {
-    const msg = data?.error?.message || data?.message || (typeof data?.error === 'string' ? data.error : '') || ('Error HTTP ' + res.status);
-    const hint = res.status === 401 || res.status === 403 ? ' — revisa que la API key sea correcta.' : '';
-    throw new Error(msg + hint);
+  if (status < 200 || status >= 300) {
+    const msg = data?.error?.message || data?.message || (typeof data?.error === 'string' ? data.error : '') || ('Error HTTP ' + status);
+    const hint = status === 401 || status === 403 ? ' — revisa que la API key y el proveedor sean los correctos.'
+      : status === 404 || status === 405 ? ' — revisa el proveedor, el modelo y la URL base en Ajustes.' : '';
+    throw new Error(`${msg} [HTTP ${status} en ${url}]${hint}`);
   }
   return data;
 }
